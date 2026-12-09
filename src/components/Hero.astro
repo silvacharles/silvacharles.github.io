@@ -47,7 +47,7 @@ import { getIcon } from '../utils/icons';
             class="social-link"
             aria-label={social.platform}
             role="listitem"
-            set:html={getIcon(social.icon, 24)}
+            set:html={getIcon(social.icon, 24, '', true, 'fill')}
           />
         ))}
       </div>

@@ -38,7 +38,7 @@ import { getIcon } from '../utils/icons';
             {siteConfig.socialLinks.map(social => (
               <li>
                 <a href={social.url} target="_blank" rel="noopener noreferrer" class="social-link-footer" aria-label={social.platform}>
-                  <span set:html={getIcon(social.icon, 18)}></span>
+                  <span set:html={getIcon(social.icon, 18, '', true, 'fill')}></span>
                   <span>{social.platform}</span>
                 </a>
               </li>

@@ -69,7 +69,7 @@ import { getIcon } from '../utils/icons';
       </a>
       <div class="mobile-social">
         {siteConfig.socialLinks.map(social => (
-          <a href={social.url} target="_blank" rel="noopener noreferrer" class="social-link" aria-label={social.platform} set:html={getIcon(social.icon, 24)} />
+          <a href={social.url} target="_blank" rel="noopener noreferrer" class="social-link" aria-label={social.platform} set:html={getIcon(social.icon, 24, '', true, 'fill')} />
         ))}
       </div>
     </div>
