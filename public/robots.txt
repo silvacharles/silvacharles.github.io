@@ -1,0 +1,17 @@
+# robots.txt for silvacharles.github.io
+User-agent: *
+Allow: /
+
+# Disallow private/admin areas
+Disallow: /cgi-bin/
+Disallow: /blog/
+Disallow: /ip/
+
+# Sitemap
+Sitemap: https://silvacharles.github.io/sitemap-index.xml
+
+# Host
+Host: https://silvacharles.github.io
+
+# Crawl-delay (optional, be respectful)
+Crawl-delay: 10

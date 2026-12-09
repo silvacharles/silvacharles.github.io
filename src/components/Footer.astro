@@ -1,0 +1,228 @@
+---
+import { siteConfig } from '../data/site';
+import { getIcon } from '../utils/icons';
+---
+
+<footer class="footer" role="contentinfo">
+  <div class="container">
+    <div class="footer-main">
+      <div class="footer-brand">
+        <a href="/" class="brand-link" aria-label="Charles Silva - Início">
+          <span class="brand-name">Charles Silva</span><span class="brand-dot">.</span>
+        </a>
+        <p class="brand-tagline">Transformando ideias em soluções digitais</p>
+      </div>
+
+      <nav class="footer-nav" aria-label="Navegação do rodapé">
+        <div class="footer-section">
+          <h3 class="footer-heading">Navegação</h3>
+          <ul class="footer-links">
+            <li><a href="#sobre">Sobre</a></li>
+            <li><a href="#servicos">Serviços</a></li>
+            <li><a href="#contato">Contato</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-section">
+          <h3 class="footer-heading">Serviços</h3>
+          <ul class="footer-links">
+            {siteConfig.services.map(service => (
+              <li><a href={service.url} target="_blank" rel="noopener noreferrer">{service.name}</a></li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="footer-section">
+          <h3 class="footer-heading">Conecte-se</h3>
+          <ul class="footer-links">
+            {siteConfig.socialLinks.map(social => (
+              <li>
+                <a href={social.url} target="_blank" rel="noopener noreferrer" class="social-link-footer" aria-label={social.platform}>
+                  <span set:html={getIcon(social.icon, 18)}></span>
+                  <span>{social.platform}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </nav>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="copyright">
+        <p>&copy; {new Date().getFullYear()} Charles Silva. Todos os direitos reservados.</p>
+      </div>
+
+      <div class="footer-legal">
+        <a href="https://www.rootsys.com.br/politica-privacidade" target="_blank" rel="noopener noreferrer">Política de Privacidade</a>
+        <span class="divider" aria-hidden="true">·</span>
+        <a href="https://www.rootsys.com.br/termos-uso" target="_blank" rel="noopener noreferrer">Termos de Uso</a>
+      </div>
+
+      <div class="footer-credits">
+        <p>Desenvolvido com <span class="heart" aria-label="feito com carinho">♥</span> usando Astro</p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    padding: 80px 0 40px;
+    background: var(--bg-secondary);
+    border-top: 1px solid var(--border);
+  }
+
+  .footer-main {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 4rem;
+    margin-bottom: 3rem;
+  }
+
+  .brand-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    text-decoration: none;
+    color: var(--text-primary);
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.75rem;
+  }
+
+  .brand-dot {
+    color: var(--accent);
+  }
+
+  .brand-tagline {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    max-width: 280px;
+  }
+
+  .footer-nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+  }
+
+  .footer-heading {
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    margin-bottom: 1rem;
+  }
+
+  .footer-links {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+
+  .footer-links a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 0.95rem;
+    transition: var(--transition);
+  }
+
+  .footer-links a:hover {
+    color: var(--accent);
+  }
+
+  .social-link-footer {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem !important;
+  }
+
+  .social-link-footer:hover {
+    gap: 0.75rem !important;
+  }
+
+  .footer-bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+    text-align: center;
+  }
+
+  .copyright p {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+  }
+
+  .footer-legal {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .footer-legal a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 0.875rem;
+    transition: var(--transition);
+  }
+
+  .footer-legal a:hover {
+    color: var(--accent);
+  }
+
+  .divider {
+    color: var(--text-muted);
+  }
+
+  .footer-credits p {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+  }
+
+  .heart {
+    color: #ef4444;
+    animation: heartbeat 1.5s ease-in-out infinite;
+  }
+
+  @keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+  }
+
+  @media (max-width: 768px) {
+    .footer-main {
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+      text-align: center;
+    }
+
+    .brand-link {
+      justify-content: center;
+    }
+
+    .brand-tagline {
+      margin: 0 auto;
+    }
+
+    .footer-nav {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .footer {
+      padding: 60px 0 30px;
+    }
+  }
+</style>

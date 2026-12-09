@@ -1,0 +1,203 @@
+---
+import { siteConfig } from '../data/site';
+import { getIcon } from '../utils/icons';
+---
+
+<section id="servicos" class="services" aria-labelledby="services-title">
+  <div class="container">
+    <div class="section-header">
+      <h2 id="services-title" class="section-title">Serviços</h2>
+      <p class="section-subtitle">
+        Soluções completas em tecnologia para impulsionar seu negócio
+      </p>
+    </div>
+
+    <div class="services-grid" role="list" aria-label="Serviços oferecidos">
+      {siteConfig.services.map((service, index) => (
+        <article class="service-card" role="listitem" style={{ animationDelay: `${index * 100}ms` }}>
+          <div class="service-icon" set:html={getIcon(service.icon, 28)} />
+          <h3 class="service-title">{service.name}</h3>
+          <p class="service-description">{service.description}</p>
+          <a href={service.url} target="_blank" rel="noopener noreferrer" class="service-link">
+            Saiba mais
+            {getIcon('arrowRight', 16)}
+          </a>
+        </article>
+      ))}
+    </div>
+
+    <div class="services-cta">
+      <p>Precisa de algo personalizado?</p>
+      <a href="#contato" class="btn btn-primary">Vamos conversar</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .services {
+    padding: 120px 0;
+  }
+
+  .section-header {
+    text-align: center;
+    margin-bottom: 4rem;
+  }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 1rem;
+    letter-spacing: -0.02em;
+  }
+
+  .section-subtitle {
+    font-size: 1.125rem;
+    color: var(--text-secondary);
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+  }
+
+  .service-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 2.5rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    transition: var(--transition);
+    opacity: 0;
+    transform: translateY(30px);
+    animation: cardReveal 0.7s ease forwards;
+  }
+
+  .service-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), #3b82f6);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s ease;
+  }
+
+  .service-card:hover {
+    border-color: var(--border-hover);
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .service-card:hover::before {
+    transform: scaleX(1);
+  }
+
+  @keyframes cardReveal {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .service-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    background: var(--accent-light);
+    border-radius: var(--radius-md);
+    color: var(--accent);
+    margin-bottom: 1.5rem;
+    transition: var(--transition);
+  }
+
+  .service-card:hover .service-icon {
+    background: var(--accent);
+    color: var(--bg-primary);
+    transform: scale(1.05);
+  }
+
+  .service-title {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.75rem;
+  }
+
+  .service-description {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+    flex: 1;
+  }
+
+  .service-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: var(--transition);
+    padding: 0.5rem 0;
+  }
+
+  .service-link:hover {
+    gap: 0.75rem;
+  }
+
+  .service-link svg {
+    transition: var(--transition);
+  }
+
+  .service-link:hover svg {
+    transform: translateX(2px);
+  }
+
+  .services-cta {
+    text-align: center;
+    padding: 2rem;
+    background: var(--accent-light);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    border-radius: var(--radius-lg);
+  }
+
+  .services-cta p {
+    color: var(--text-secondary);
+    margin-bottom: 1rem;
+  }
+
+  @media (max-width: 640px) {
+    .services {
+      padding: 80px 0;
+    }
+
+    .service-card {
+      padding: 1.5rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .service-card {
+      animation: none;
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>

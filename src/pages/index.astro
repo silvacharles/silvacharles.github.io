@@ -1,0 +1,74 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import About from '../components/About.astro';
+import Services from '../components/Services.astro';
+import CTA from '../components/CTA.astro';
+import Footer from '../components/Footer.astro';
+import { siteConfig, metaConfig } from '../data/site';
+---
+
+<BaseLayout
+  title={metaConfig.title}
+  description={metaConfig.description}
+  canonical={siteConfig.url}
+  ogImage={siteConfig.ogImage}
+>
+  <Header />
+  <main id="main-content">
+    <Hero />
+    <About />
+    <Services />
+    <CTA />
+  </main>
+  <Footer />
+
+  <script>
+    // Intersection Observer for scroll animations
+    const observerOptions = {
+      root: null,
+      rootMargin: '0px 0px -10% 0px',
+      threshold: 0.1
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in-view');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, observerOptions);
+
+    // Observe elements with animation classes
+    document.querySelectorAll('[style*="animationDelay"]').forEach(el => {
+      observer.observe(el);
+    });
+
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        const targetId = this.getAttribute('href');
+        if (targetId === '#') return;
+
+        const target = document.querySelector(targetId);
+        if (target) {
+          e.preventDefault();
+          const headerHeight = document.querySelector('.header')?.offsetHeight || 72;
+          const targetPosition = target.getBoundingClientRect().top + window.pageYOffset - headerHeight;
+          window.scrollTo({ top: targetPosition, behavior: 'smooth' });
+        }
+      });
+    });
+
+    // Theme detection for meta theme-color
+    const updateThemeColor = () => {
+      const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isDark ? '#0a0a0a' : '#fafafa');
+    };
+
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', updateThemeColor);
+    updateThemeColor();
+  </script>
+</BaseLayout>
