@@ -1,9 +1,11 @@
 import js from '@eslint/js';
 import astroParser from 'astro-eslint-parser';
 import pluginAstro from 'eslint-plugin-astro';
+import tseslint from '@typescript-eslint/eslint-plugin';
+import tsparser from '@typescript-eslint/parser';
 
 export default [
-  { ignores: ['dist/', '.astro/', 'node_modules/', '*.config.*'] },
+  { ignores: ['dist/', '.astro/', 'node_modules/', '*.config.*', 'scripts/'] },
   {
     files: ['**/*.astro'],
     languageOptions: {
@@ -11,6 +13,7 @@ export default [
       parserOptions: {
         ecmaVersion: 'latest',
         sourceType: 'module',
+        parser: tsparser,
       },
     },
     settings: {
@@ -23,13 +26,26 @@ export default [
     },
     rules: {
       ...pluginAstro.configs.recommended.rules,
-      'astro/no-unused-define-vars': 'warn',
-      'astro/missing-client-only-directive-value': 'warn',
-      'astro/no-set-text-directive': 'warn',
     },
   },
   {
-    files: ['**/*.js', '**/*.ts', '**/*.mjs'],
+    files: ['**/*.ts'],
+    languageOptions: {
+      parser: tsparser,
+      parserOptions: {
+        ecmaVersion: 'latest',
+        sourceType: 'module',
+      },
+    },
+    plugins: {
+      '@typescript-eslint': tseslint,
+    },
+    rules: {
+      ...tseslint.configs.recommended.rules,
+    },
+  },
+  {
+    files: ['**/*.js'],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',

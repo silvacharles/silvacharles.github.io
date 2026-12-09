@@ -16,5 +16,5 @@ export const icons = {
 
 export function getIcon(name: string, size = 24, className = '', ariaHidden = true): string {
   const path = icons[name as keyof typeof icons] || icons.monitor;
-  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="${className}" aria-hidden="${ariaHidden}">${path}</svg>`;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor" class="${className}" aria-hidden="${ariaHidden}">${path}</svg>`;
 }
