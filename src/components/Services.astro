@@ -18,10 +18,7 @@ import { getIcon } from '../utils/icons';
           <div class="service-icon" set:html={getIcon(service.icon, 28)} />
           <h3 class="service-title">{service.name}</h3>
           <p class="service-description">{service.description}</p>
-          <a href={service.url} target="_blank" rel="noopener noreferrer" class="service-link">
-            Saiba mais
-            {getIcon('arrowRight', 16)}
-          </a>
+          <a href={service.url} target="_blank" rel="noopener noreferrer" class="service-link" set:html={`Saiba mais ${getIcon('arrowRight', 16)}`}></a>
         </article>
       ))}
     </div>
