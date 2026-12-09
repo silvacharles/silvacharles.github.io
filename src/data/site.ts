@@ -8,7 +8,7 @@ export const siteConfig = {
   author: {
     name: 'Charles Silva',
     url: 'https://silvacharles.github.io',
-    email: 'contato@rootsys.com.br',
+    email: ' contato@rootsys.com.br',
     linkedin: 'https://www.linkedin.com/in/charlessilva-br/',
     github: 'https://github.com/silvacharles',
     instagram: 'https://www.instagram.com/charlessilva/',
@@ -17,11 +17,11 @@ export const siteConfig = {
     name: 'RootSys Consultoria',
     url: 'https://www.rootsys.com.br',
     logo: 'https://www.rootsys.com.br/logo.png',
-    email: 'contato@rootsys.com.br',
-    phone: '+55 32 9982-3860',
+    email: ' contato@rootsys.com.br',
+    phone: ' +55 32 9982-3860',
     address: {
       street: 'Rua Demétrio Ribeiro, 120',
-      city: 'Barbacena',
+      city: ' Barbacena',
       region: 'MG',
       postalCode: '36204-230',
       country: 'BR',
@@ -117,7 +117,7 @@ export const schemaConfig = {
       'Otimização para Mecanismos de Busca',
       'Transformação Digital',
     ],
-    email: 'mailto:contato@rootsys.com.br',
+    email: ' mailto:contato@rootsys.com.br',
   },
   organization: {
     '@context': 'https://schema.org',
@@ -137,7 +137,7 @@ export const schemaConfig = {
     ],
     contactPoint: {
       '@type': 'ContactPoint',
-      telephone: '+55-32-9982-3860',
+      telephone: ' +55-32-9982-3860',
       contactType: 'customer service',
       availableLanguage: ['Português', 'English'],
       areaServed: 'BR',
@@ -145,7 +145,7 @@ export const schemaConfig = {
     address: {
       '@type': 'PostalAddress',
       streetAddress: 'Rua Demétrio Ribeiro, 120',
-      addressLocality: 'Barbacena',
+      addressLocality: ' Barbacena',
       addressRegion: 'MG',
       postalCode: '36204-230',
       addressCountry: 'BR',
