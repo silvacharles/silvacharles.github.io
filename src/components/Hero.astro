@@ -47,10 +47,8 @@ import { getIcon } from '../utils/icons';
             class="social-link"
             aria-label={social.platform}
             role="listitem"
-          >
-            <span set:html={getIcon(social.icon, 24)}></span>
-            <span>{social.platform}</span>
-          </a>
+            set:html={getIcon(social.icon, 24)}
+          />
         ))}
       </div>
     </div>
@@ -220,19 +218,17 @@ import { getIcon } from '../utils/icons';
   }
 
   .social-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.75rem 1rem;
+    width: 48px;
+    height: 48px;
     border-radius: 50%;
     background: var(--bg-card);
     color: var(--text-secondary);
     border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
     transition: var(--transition);
     text-decoration: none;
-    font-size: 0.9rem;
-    font-weight: 500;
-    white-space: nowrap;
   }
 
   .social-link:hover {
@@ -241,6 +237,11 @@ import { getIcon } from '../utils/icons';
     border-color: var(--accent);
     transform: translateY(-4px);
     box-shadow: var(--shadow-md);
+  }
+
+  .social-link svg {
+    width: 24px;
+    height: 24px;
   }
 
   /* Background Effects */
