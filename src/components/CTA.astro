@@ -13,10 +13,6 @@ const country = address.country;
   <div class="container">
     <div class="cta-content">
       <h2 id="cta-title" class="cta-title">Pronto para transformar seu negócio?</h2>
-      <p class="cta-tagline">
-        Precisa de algo personalizado?
-        <span class="cta-tagline-highlight">Vamos conversar</span>
-      </p>
       <p class="cta-description">
         Vamos discutir como posso ajudar sua empresa a alcançar seus objetivos com tecnologia e inovação.
       </p>
@@ -74,76 +70,8 @@ const country = address.country;
     font-size: clamp(2rem, 4vw, 3rem);
     font-weight: 700;
     line-height: 1.2;
-    margin-bottom: 0.75rem;
+    margin-bottom: 1rem;
     letter-spacing: -0.02em;
-  }
-
-  .cta-tagline {
-    font-size: clamp(1.125rem, 2.5vw, 1.375rem);
-    color: var(--text-secondary);
-    font-weight: 500;
-    margin-bottom: 1.5rem;
-    line-height: 1.5;
-    letter-spacing: 0.01em;
-    position: relative;
-    display: inline-block;
-  }
-
-  .cta-tagline::before,
-  .cta-tagline::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    width: 60px;
-    height: 2px;
-    background: linear-gradient(90deg, transparent, var(--accent));
-    transform: translateY(-50%);
-  }
-
-  .cta-tagline::before {
-    right: 100%;
-    margin-right: 1.5rem;
-  }
-
-  .cta-tagline::after {
-    left: 100%;
-    margin-left: 1.5rem;
-    background: linear-gradient(90deg, var(--accent), transparent);
-  }
-
-  .cta-tagline-highlight {
-    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 60%, var(--accent) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    font-weight: 700;
-    position: relative;
-    display: inline-block;
-  }
-
-  .cta-tagline-highlight::after {
-    content: '';
-    position: absolute;
-    bottom: -4px;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: linear-gradient(90deg, var(--accent), var(--accent-light));
-    border-radius: 2px;
-    transform: scaleX(0);
-    transform-origin: center;
-    transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  }
-
-  .cta-tagline:hover .cta-tagline-highlight::after {
-    transform: scaleX(1);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .cta-tagline-highlight::after {
-      transition: none;
-      transform: scaleX(1);
-    }
   }
 
   .cta-description {
