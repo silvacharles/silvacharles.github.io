@@ -1,0 +1,42 @@
+{
+  "name": "Charles Silva - Consultor TI, Redes, Design, SEO",
+  "short_name": "Charles Silva",
+  "description": "Consultor de TI especializado em infraestrutura de redes, design gráfico e SEO. Transformando ideias em soluções digitais.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#10b981",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/favicon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["business", "technology", "productivity"],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "RootSys Consultoria",
+      "short_name": "RootSys",
+      "description": "Visite a RootSys Consultoria",
+      "url": "https://www.rootsys.com.br",
+      "icons": [{ "src": "/favicon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Contato",
+      "short_name": "Contato",
+      "description": "Entre em contato via LinkedIn",
+      "url": "https://www.linkedin.com/in/charlessilva-br/",
+      "icons": [{ "src": "/favicon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

@@ -11,7 +11,7 @@ function Redirecionar_URL($url = null){
 }
 
 // Redirecionar com mensagem animada
-$redirectUrl = 'https://blog.rootsys.com.br';
+$redirectUrl = 'https://www.rootsys.com.br/blog';
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">

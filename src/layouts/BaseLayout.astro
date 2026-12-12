@@ -1,0 +1,231 @@
+---
+import type { SchemaOrgData } from '@astrojs/schema-org';
+import { siteConfig, metaConfig, schemaConfig, gaConfig } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonical?: string;
+  ogImage?: string;
+  schema?: SchemaOrgData;
+  noIndex?: boolean;
+  noFollow?: boolean;
+}
+
+const {
+  title = metaConfig.title,
+  description = metaConfig.description,
+  canonical = metaConfig.canonical,
+  ogImage = siteConfig.ogImage,
+  schema,
+  noIndex = false,
+  noFollow = false,
+} = Astro.props;
+
+const currentUrl = new URL(Astro.url.pathname, siteConfig.url).href;
+const pageTitle = title.includes(siteConfig.name) ? title : `${title} | ${siteConfig.name}`;
+const pageDescription = description;
+const pageCanonical = canonical || currentUrl;
+const pageOgImage = ogImage;
+
+const jsonLd = schema || {
+  '@graph': [
+    schemaConfig.organization,
+    schemaConfig.person,
+    schemaConfig.website,
+    schemaConfig.services,
+    schemaConfig.breadcrumb,
+  ],
+};
+
+// Google Analytics script with interpolated values
+const gaScript = `
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', '${gaConfig.measurementId}', {
+    page_path: '${Astro.url.pathname}',
+    page_title: '${pageTitle.replace(/'/g, "\\'")}',
+    page_location: '${currentUrl}',
+  });
+`;
+---
+
+<!DOCTYPE html>
+<html lang="pt-BR" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="generator" content={Astro.generator}>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"></noscript>
+
+  <!-- Primary Meta Tags -->
+  <title>{pageTitle}</title>
+  <meta name="title" content={pageTitle}>
+  <meta name="description" content={pageDescription}>
+  <meta name="keywords" content={siteConfig.keywords.join(', ')}>
+  <meta name="author" content={siteConfig.author.name}>
+  <meta name="robots" content={(noIndex ? 'noindex' : 'index') + ', ' + (noFollow ? 'nofollow' : 'follow')}>
+  <meta name="googlebot" content={(noIndex ? 'noindex' : 'index') + ', ' + (noFollow ? 'nofollow' : 'follow') + ', max-video-preview:-1, max-image-preview:large, max-snippet:-1'}>
+  <link rel="canonical" href={pageCanonical}>
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content={metaConfig.openGraph.type}>
+  <meta property="og:locale" content={metaConfig.openGraph.locale}>
+  <meta property="og:url" content={pageCanonical}>
+  <meta property="og:title" content={pageTitle}>
+  <meta property="og:description" content={pageDescription}>
+  <meta property="og:site_name" content={metaConfig.openGraph.siteName}>
+  <meta property="og:image" content={pageOgImage}>
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Charles Silva - Consultor de TI, Redes, Design Gráfico e SEO">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content={metaConfig.twitter.card}>
+  <meta name="twitter:site" content={metaConfig.twitter.site}>
+  <meta name="twitter:creator" content={metaConfig.twitter.creator}>
+  <meta name="twitter:title" content={pageTitle}>
+  <meta name="twitter:description" content={pageDescription}>
+  <meta name="twitter:image" content={pageOgImage}>
+  <meta name="twitter:image:alt" content="Charles Silva - Consultor de TI, Redes, Design Gráfico e SEO">
+
+  <!-- Additional SEO Meta Tags -->
+  <meta name="theme-color" content="#10b981" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Charles Silva">
+  <meta name="application-name" content="Charles Silva">
+
+  <!-- Favicon & Icons -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="mask-icon" href="/safari-pinned-tab.svg" color="#10b981">
+
+  <!-- DNS Prefetch & Preconnect -->
+  <link rel="dns-prefetch" href="https://fonts.googleapis.com">
+  <link rel="dns-prefetch" href="https://fonts.gstatic.com">
+  <link rel="dns-prefetch" href="https://www.googletagmanager.com">
+  <link rel="dns-prefetch" href="https://www.linkedin.com">
+  <link rel="dns-prefetch" href="https://github.com">
+  <link rel="dns-prefetch" href="https://www.instagram.com">
+
+  <!-- Schema.org JSON-LD -->
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd, null, 2)}></script>
+
+  <!-- Google Analytics -->
+  <script async src={`https://www.googletagmanager.com/gtag/js?id=${gaConfig.measurementId}`}></script>
+  <script is:inline set:html={gaScript}></script>
+
+  <!-- Styles -->
+  <style is:global>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg-primary: #0a0a0a;
+      --bg-secondary: #111111;
+      --bg-card: #1a1a1a;
+      --bg-card-hover: #222222;
+      --text-primary: #ededed;
+      --text-secondary: #a1a1a1;
+      --text-muted: #71717a;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --accent-light: rgba(16, 185, 129, 0.1);
+      --border: rgba(255,255,255,0.08);
+      --border-hover: rgba(16, 185, 129, 0.3);
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.4);
+      --shadow-lg: 0 12px 24px rgba(0,0,0,0.5);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+      --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: 'Space Grotesk', var(--font-sans);
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root:not([data-theme="dark"]) {
+        --bg-primary: #fafafa;
+        --bg-secondary: #ffffff;
+        --bg-card: #ffffff;
+        --bg-card-hover: #f5f5f5;
+        --text-primary: #18181b;
+        --text-secondary: #52525b;
+        --text-muted: #a1a1aa;
+        --accent: #059669;
+        --accent-hover: #047857;
+        --accent-light: rgba(16, 185, 129, 0.1);
+        --border: rgba(0,0,0,0.08);
+        --border-hover: rgba(16, 185, 129, 0.3);
+        --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+        --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+        --shadow-lg: 0 12px 24px rgba(0,0,0,0.12);
+        color-scheme: light;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg-primary: #0a0a0a;
+      --bg-secondary: #111111;
+      --bg-card: #1a1a1a;
+      --bg-card-hover: #222222;
+      --text-primary: #ededed;
+      --text-secondary: #a1a1a1;
+      --text-muted: #71717a;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --accent-light: rgba(16, 185, 129, 0.1);
+      --border: rgba(255,255,255,0.08);
+      --border-hover: rgba(16, 185, 129, 0.3);
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.4);
+      --shadow-lg: 0 12px 24px rgba(0,0,0,0.5);
+      color-scheme: dark;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.7;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+
+    ::selection { background: var(--accent); color: var(--bg-primary); }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    @media (max-width: 640px) {
+      .container { padding: 0 16px; }
+    }
+  </style>
+</head>
+<body>
+  <slot />
+</body>
+</html>

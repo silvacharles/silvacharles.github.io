@@ -1,0 +1,344 @@
+---
+import { siteConfig } from '../data/site';
+import { getIcon } from '../utils/icons';
+---
+
+<section id="sobre" class="about" aria-labelledby="about-title">
+  <div class="container">
+    <div class="section-header">
+      <h2 id="about-title" class="section-title">
+        Olá, sou <span class="highlight">Charles Silva</span>
+      </h2>
+      <p class="section-subtitle">
+        Mais de uma década transformando desafios tecnológicos em oportunidades de crescimento
+      </p>
+    </div>
+
+    <div class="about-grid">
+      <div class="about-content">
+        <div class="about-text">
+          <p>
+            Com <strong>mais de 10 anos de experiência</strong> no mercado de tecnologia, desenvolvo soluções completas que combinam infraestrutura robusta, design impactante e visibilidade digital.
+          </p>
+          <p>
+            Minha missão é ajudar empresas a se transformarem digitalmente, oferecendo serviços de consultoria de TI, implantação e manutenção de redes, design gráfico profissional e estratégias de SEO que geram resultados reais.
+          </p>
+          <p>
+            Através da <a href="https://www.rootsys.com.br" target="_blank" rel="noopener noreferrer" class="inline-link">RootSys Consultoria</a>, minha empresa, ofereço soluções personalizadas para cada cliente, sempre com foco em qualidade, inovação e atendimento excepcional.
+          </p>
+        </div>
+
+        <div class="about-skills" role="list" aria-label="Áreas de especialização">
+          {[
+            { icon: 'monitor', label: 'Consultoria de TI', desc: 'Estratégia e otimização' },
+            { icon: 'network', label: 'Infraestrutura de Redes', desc: 'Segurança e performance' },
+            { icon: 'palette', label: 'Design Gráfico', desc: 'Identidade visual e branding' },
+            { icon: 'search', label: 'SEO & Marketing Digital', desc: 'Visibilidade e conversão' },
+          ].map((skill, index) => (
+            <div class="skill-item" role="listitem" style={{ animationDelay: `${index * 100}ms` }}>
+              <div class="skill-icon" set:html={getIcon(skill.icon, 24)} />
+              <div class="skill-info">
+                <span class="skill-label">{skill.label}</span>
+                <span class="skill-desc">{skill.desc}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="about-image" aria-hidden="true">
+        <div class="image-wrapper">
+          <div class="image-bg"></div>
+          <div class="floating-cards">
+            <div class="float-card card-1" set:html={getIcon('check', 20) + '<span>50+ Projetos</span>'} />
+            <div class="float-card card-2" set:html={getIcon('check', 20) + '<span>30+ Clientes</span>'} />
+            <div class="float-card card-3" set:html={getIcon('check', 20) + '<span>100% Dedicado</span>'} />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about {
+    padding: 120px 0;
+    background: var(--bg-secondary);
+    position: relative;
+  }
+
+  .about::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+  }
+
+  .section-header {
+    text-align: center;
+    margin-bottom: 4rem;
+  }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 1rem;
+    letter-spacing: -0.02em;
+  }
+
+  .highlight {
+    color: var(--accent);
+  }
+
+  .section-subtitle {
+    font-size: 1.125rem;
+    color: var(--text-secondary);
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: start;
+  }
+
+  .about-text p {
+    color: var(--text-secondary);
+    margin-bottom: 1.25rem;
+    font-size: 1.05rem;
+    line-height: 1.8;
+  }
+
+  .about-text .inline-link {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+    transition: var(--transition);
+  }
+
+  .about-text .inline-link:hover {
+    text-decoration: underline;
+  }
+
+  .about-skills {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+
+  .skill-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 1.25rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    transition: var(--transition);
+    opacity: 0;
+    transform: translateY(20px);
+    animation: skillReveal 0.6s ease forwards;
+  }
+
+  .skill-item:hover {
+    border-color: var(--border-hover);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+
+  @keyframes skillReveal {
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .skill-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    background: var(--accent-light);
+    border-radius: var(--radius-sm);
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .skill-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .skill-label {
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 0.95rem;
+  }
+
+  .skill-desc {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .about-image {
+    position: relative;
+  }
+
+  .image-wrapper {
+    position: relative;
+    aspect-ratio: 1;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .image-bg {
+    width: 100%;
+    height: 100%;
+    background:
+      radial-gradient(ellipse at 30% 30%, var(--accent-light) 0%, transparent 50%),
+      radial-gradient(ellipse at 70% 70%, rgba(59, 130, 246, 0.1) 0%, transparent 50%),
+      var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-xl);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .image-bg::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(16, 185, 129, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(16, 185, 129, 0.05) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  .floating-cards {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .float-card {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 1.5rem;
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    font-weight: 500;
+    font-size: 0.9rem;
+    color: var(--text-primary);
+    animation: float 6s ease-in-out infinite;
+  }
+
+  .float-card::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, var(--accent), #3b82f6);
+    opacity: 0;
+    transition: var(--transition);
+    z-index: -1;
+  }
+
+  .float-card:hover::before {
+    opacity: 1;
+  }
+
+  .float-card:hover {
+    border-color: transparent;
+    color: var(--bg-primary);
+  }
+
+  .float-card svg {
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .card-1 {
+    top: 10%;
+    right: -10%;
+    animation-delay: 0s;
+  }
+
+  .card-2 {
+    bottom: 30%;
+    left: -15%;
+    animation-delay: -2s;
+  }
+
+  .card-3 {
+    bottom: 10%;
+    right: -10%;
+    animation-delay: -4s;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    25% { transform: translateY(-10px) rotate(1deg); }
+    50% { transform: translateY(5px) rotate(-1deg); }
+    75% { transform: translateY(-5px) rotate(0.5deg); }
+  }
+
+  @media (max-width: 900px) {
+    .about-grid {
+      grid-template-columns: 1fr;
+      gap: 3rem;
+    }
+
+    .about-image {
+      order: -1;
+    }
+
+    .image-wrapper {
+      max-width: 360px;
+    }
+
+    .float-card {
+      padding: 0.75rem 1rem;
+      font-size: 0.8rem;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .about {
+      padding: 80px 0;
+    }
+
+    .about-skills {
+      grid-template-columns: 1fr;
+    }
+
+    .float-card {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .skill-item,
+    .float-card {
+      animation: none;
+    }
+
+    .skill-item {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>
