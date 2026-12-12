@@ -66,6 +66,7 @@ export const siteConfig = {
   navLinks: [
     { href: '#sobre', label: 'Sobre' },
     { href: '#servicos', label: 'Serviços' },
+    { href: '/velocidade/', label: 'Velocidade' },
     { href: '#contato', label: 'Contato' },
   ],
   keywords: [

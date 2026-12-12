@@ -1,0 +1,665 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Teste de Velocidade da Internet"
+  description="Meça a velocidade da sua conexão: download, upload, ping e jitter. Ferramenta gratuita de teste de velocidade de internet."
+  noIndex={true}
+  noFollow={true}
+>
+  <div class="speed-tool">
+    <header class="tool-header">
+      <div class="titulo">
+        <h1>Teste de Velocidade</h1>
+      </div>
+      <div class="texto">
+        <p>Para um resultado válido, recomendamos que o teste seja feito através de cabo, com todos os programas que utilizam a internet fechados, com exceção do navegador.</p>
+        <p>A velocidade pelo Wi-Fi pode variar de acordo com os equipamentos e o ambiente, podendo não atingir a velocidade contratada.</p>
+      </div>
+    </header>
+
+    <div id="testArea">
+      <div class="meter" id="ggdl"></div>
+      <div class="meter" id="ggul"></div>
+      <div class="meter" id="ggping"></div>
+    </div>
+
+    <div id="ip" class="ip-display"></div>
+
+    <div id="test-phase" class="test-phase"></div>
+
+    <div class="buttons">
+      <a href="#" id="startBtn" class="button" aria-label="Iniciar teste de velocidade">Iniciar</a>
+      <a href="#" id="abortBtn" class="button" style="display:none;" aria-label="Cancelar teste">Cancelar</a>
+    </div>
+
+    <div id="error-msg" class="error-msg" hidden></div>
+
+    <div class="history" id="history" hidden>
+      <h2 class="history-title">Histórico de testes</h2>
+      <div class="history-list" id="history-list">
+        <p class="history-empty">Nenhum teste realizado ainda.</p>
+      </div>
+      <button id="clear-history" class="btn-clear">Limpar histórico</button>
+    </div>
+
+    <footer class="tool-footer">
+      <p>O teste mede download, upload e ping da sua conexão. Resultados podem variar conforme a rede e o dispositivo.</p>
+    </footer>
+  </div>
+
+  <!-- Bibliotecas do estilo de referência (JustGage + Raphael) -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/raphael/2.1.4/raphael-min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/justgage/1.2.2/justgage.min.js"></script>
+
+  <script is:inline>
+    /* ============================================================
+       Configuração de arquivos de teste (hospedados neste site)
+       ============================================================ */
+    const TEST_FILES = [
+      { label: '1 MB', url: '/speedtest/1mb.bin', size: 1 * 1024 * 1024 },
+      { label: '5 MB', url: '/speedtest/5mb.bin', size: 5 * 1024 * 1024 },
+      { label: '10 MB', url: '/speedtest/10mb.bin', size: 10 * 1024 * 1024 },
+    ];
+
+    const UPLOAD_SIZE = 4 * 1024 * 1024; // 4 MB
+    const PING_COUNT = 10;
+    const PING_URL = '/favicon-16.png';
+
+    /* ============================================================
+       Elementos DOM
+       ============================================================ */
+    const startBtn = document.getElementById('startBtn');
+    const abortBtn = document.getElementById('abortBtn');
+    const ipDisplay = document.getElementById('ip');
+    const errorMsg = document.getElementById('error-msg');
+
+    const historyListEl = document.getElementById('history-list');
+    const clearHistoryBtn = document.getElementById('clear-history');
+    const historyEl = document.getElementById('history');
+
+    let history = JSON.parse(localStorage.getItem('speedtest-history') || '[]');
+
+    function saveHistory(entry) {
+      history.unshift(entry);
+      history = history.slice(0, 10);
+      localStorage.setItem('speedtest-history', JSON.stringify(history));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      if (!historyListEl) return;
+      if (history.length === 0) {
+        historyListEl.innerHTML = '<p class="history-empty">Nenhum teste realizado ainda.</p>';
+        return;
+      }
+      historyListEl.innerHTML = history.map((entry) => `
+        <div class="history-item">
+          <div class="history-date">${new Date(entry.date).toLocaleString('pt-BR')}</div>
+          <div class="history-values">
+            <span>${entry.download.toFixed(1)} ↓</span>
+            <span>${entry.upload.toFixed(1)} ↑</span>
+            <span>${entry.ping.toFixed(0)} ms</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function showError(msg) {
+      if (errorMsg) {
+        errorMsg.hidden = false;
+        errorMsg.textContent = msg;
+      }
+      console.error('[speedtest]', msg);
+    }
+
+    function hideError() {
+      if (errorMsg) errorMsg.hidden = true;
+    }
+
+    function sleep(ms) {
+      return new Promise((resolve) => setTimeout(resolve, ms));
+    }
+
+    function setPhase(text) {
+      const el = document.getElementById('test-phase');
+      if (el) el.textContent = text;
+    }
+
+    /* ============================================================
+       Medidores (JustGage se disponível, senão fallback SVG)
+       ============================================================ */
+    let useJustGage = false;
+    let ggdl, ggul, ggping;
+
+    // Fallback SVG simples caso as bibliotecas externas não carreguem
+    function initFallbackGauges() {
+      const meters = document.querySelectorAll('#testArea .meter');
+      meters.forEach((meter) => {
+        const id = meter.id;
+        const title = id === 'ggdl' ? 'Download' : id === 'ggul' ? 'Upload' : 'Ping';
+        meter.innerHTML = `
+          <div class="fallback-gauge" id="fg-${id}" style="position:relative;width:100%;height:100%;">
+            <svg style="width:100%;height:100%;display:block;" viewBox="0 0 140 140">
+              <path d="M 20,70 A 50,50 0 0,1 120,70 A 50,50 0 0,1 20,70" fill="none" stroke="#333" stroke-width="10" stroke-linecap="round"/>
+              <path id="path-${id}" d="M 70,70 L 70,20" fill="none" stroke="#10b981" stroke-width="8" stroke-linecap="round" transform="rotate(-90 70 70)"/>
+              <circle cx="70" cy="70" r="6" fill="#10b981"/>
+            </svg>
+            <div style="text-align:center;margin-top:8px;">
+              <div style="font-weight:700;font-size:1rem;color:var(--text-primary);">${title}</div>
+              <div id="val-${id}" style="font-size:2rem;font-family:'Space Grotesk',var(--font-display);font-weight:800;color:var(--text-primary);">--</div>
+              <div id="lbl-${id}" style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;">Mbit/s</div>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function setFallbackValue(id, value, unit, max) {
+      const el = document.getElementById(`val-${id}`);
+      const lbl = document.getElementById(`lbl-${id}`);
+      const path = document.getElementById(`path-${id}`);
+      if (el) el.textContent = value.toFixed(2);
+      if (lbl) lbl.textContent = unit;
+      if (path && max) {
+        const pct = Math.min(1, Math.max(0, value / max));
+        const degrees = 180 * pct;
+        path.setAttribute('transform', `rotate(${-90 + degrees}, 70, 70)`);
+      }
+    }
+
+    // Detecta se JustGage carregou
+    function waitForJustGage(timeoutMs = 3000) {
+      return new Promise((resolve) => {
+        const start = Date.now();
+        function check() {
+          if (typeof JustGage !== 'undefined') {
+            resolve(true);
+          } else if (Date.now() - start > timeoutMs) {
+            resolve(false);
+          } else {
+            setTimeout(check, 100);
+          }
+        }
+        check();
+      });
+    }
+
+    async function initGauges() {
+      hideError();
+      const ready = await waitForJustGage(3000);
+
+      if (ready) {
+        useJustGage = true;
+        ggdl = new JustGage({
+          id: 'ggdl', title: 'Download', label: 'Mbit/s', value: 0, min: 0, max: 10,
+          decimals: 2, formatNumber: true, humanFriendly: false, levelColors: ['#0E8A55'],
+          titleFontFamily: 'Open Sans', valueFontFamily: 'Open Sans', refreshAnimationTime: 300,
+        });
+        ggul = new JustGage({
+          id: 'ggul', title: 'Upload', label: 'Mbit/s', value: 0, min: 0, max: 10,
+          decimals: 2, formatNumber: true, humanFriendly: false, levelColors: ['#E4464c'],
+          titleFontFamily: 'Open Sans', valueFontFamily: 'Open Sans', refreshAnimationTime: 300,
+        });
+        ggping = new JustGage({
+          id: 'ggping', title: 'Ping', label: 'ms', value: 0, min: 0, max: 100,
+          decimals: 2, formatNumber: true, humanFriendly: false, levelColors: ['#999999', '#993333'],
+          titleFontFamily: 'Open Sans', valueFontFamily: 'Open Sans', refreshAnimationTime: 300,
+        });
+      } else {
+        useJustGage = false;
+        initFallbackGauges();
+        showError('Bibliotecas de gráfico não carregaram (sem internet?). Usando modo simples.');
+      }
+    }
+
+    function updateGauge(kind, value, maxHint) {
+      if (useJustGage) {
+        const g = kind === 'dl' ? ggdl : kind === 'ul' ? ggul : ggping;
+        const max = Math.max(maxHint || 10, g.config.max);
+        g.refresh(value, max);
+      } else {
+        const id = kind === 'dl' ? 'ggdl' : kind === 'ul' ? 'ggul' : 'ggping';
+        const max = maxHint || 10;
+        setFallbackValue(id, value, kind === 'ping' ? 'ms' : 'Mbit/s', max);
+      }
+    }
+
+    /* ============================================================
+       Testes de rede (com repetições para média)
+       ============================================================ */
+    const DL_REPS = 20;
+    const UL_REPS = 20;
+
+    async function pingTest() {
+      const times = [];
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 15000);
+
+      try {
+        for (let i = 0; i < PING_COUNT; i++) {
+          const start = performance.now();
+          await fetch(`${PING_URL}?t=${Date.now()}`, {
+            method: 'GET', cache: 'no-store', signal: controller.signal,
+          });
+          times.push(performance.now() - start);
+          await sleep(80);
+        }
+      } finally {
+        clearTimeout(timeout);
+      }
+
+      if (times.length === 0) throw new Error('Não foi possível medir o ping');
+
+      times.sort((a, b) => a - b);
+      const trimmed = times.slice(1, times.length - 1);
+      const avg = trimmed.reduce((a, b) => a + b, 0) / trimmed.length;
+      const jitter = times[times.length - 1] - times[0];
+
+      return { avg, jitter };
+    }
+
+    async function singleDownloadTest() {
+      const start = performance.now();
+      let size = 0;
+
+      try {
+        const big = TEST_FILES[TEST_FILES.length - 1];
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 20000);
+        const response = await fetch(big.url, { cache: 'no-store', signal: controller.signal });
+        clearTimeout(timeout);
+        if (!response.ok) throw new Error(`Download falhou (${response.status})`);
+        const blob = await response.blob();
+        size = blob.size;
+      } catch (err) {
+        const fallback = TEST_FILES[0];
+        const controller2 = new AbortController();
+        const timeout2 = setTimeout(() => controller2.abort(), 30000);
+        const response = await fetch(fallback.url, { cache: 'no-store', signal: controller2.signal });
+        clearTimeout(timeout2);
+        if (!response.ok) throw new Error(`Download falhou (${response.status})`);
+        const blob = await response.blob();
+        size = blob.size;
+      }
+
+      const end = performance.now();
+      const seconds = (end - start) / 1000;
+      return (size * 8) / seconds / 1_000_000; // Mbps
+    }
+
+    async function singleUploadTest() {
+      const bytes = new Uint8Array(UPLOAD_SIZE);
+      const blob = new Blob([bytes], { type: 'application/octet-stream' });
+
+      const start = performance.now();
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 60000);
+
+      await fetch(window.location.pathname, {
+        method: 'POST', body: blob, cache: 'no-store',
+        headers: { 'Content-Type': 'application/octet-stream' }, signal: controller.signal,
+      });
+
+      clearTimeout(timeout);
+      const end = performance.now();
+      const seconds = (end - start) / 1000;
+      return (UPLOAD_SIZE * 8) / seconds / 1_000_000; // Mbps
+    }
+
+    async function runDownloadTest() {
+      const results = [];
+      for (let i = 0; i < DL_REPS; i++) {
+        setPhase(`Testando download… (${i + 1}/${DL_REPS})`);
+        const mbps = await singleDownloadTest();
+        results.push(mbps);
+        // Mostra o valor parcial no gauge em tempo real
+        updateGauge('dl', mbps, Math.max(10, Math.ceil(mbps * 2)));
+        await sleep(300);
+      }
+      // Descarta o valor mais alto e o mais baixo (outliers) e tira média dos restantes
+      results.sort((a, b) => a - b);
+      const trimmed = DL_REPS > 2 ? results.slice(1, DL_REPS - 1) : results;
+      const media = trimmed.reduce((a, b) => a + b, 0) / trimmed.length;
+      // Mostra a média final no gauge
+      setPhase(`Download concluído — média: ${media.toFixed(1)} Mbps`);
+      updateGauge('dl', media, Math.max(10, Math.ceil(media * 1.5)));
+      await sleep(500);
+      return media;
+    }
+
+    async function runUploadTest() {
+      const results = [];
+      for (let i = 0; i < UL_REPS; i++) {
+        setPhase(`Testando upload… (${i + 1}/${UL_REPS})`);
+        const mbps = await singleUploadTest();
+        results.push(mbps);
+        // Mostra o valor parcial no gauge em tempo real
+        updateGauge('ul', mbps, Math.max(10, Math.ceil(mbps * 2)));
+        await sleep(300);
+      }
+      // Descarta o valor mais alto e o mais baixo (outliers) e tira média dos restantes
+      results.sort((a, b) => a - b);
+      const trimmed = UL_REPS > 2 ? results.slice(1, UL_REPS - 1) : results;
+      const media = trimmed.reduce((a, b) => a + b, 0) / trimmed.length;
+      // Mostra a média final no gauge
+      setPhase(`Upload concluído — média: ${media.toFixed(1)} Mbps`);
+      updateGauge('ul', media, Math.max(10, Math.ceil(media * 1.5)));
+      await sleep(500);
+      return media;
+    }
+
+    /* ============================================================
+       Fluxo principal
+       ============================================================ */
+    async function runFullTest() {
+      hideError();
+
+      // Reset
+      updateGauge('dl', 0, 10);
+      updateGauge('ul', 0, 10);
+      updateGauge('ping', 0, 100);
+      setPhase('');
+      ipDisplay.textContent = '…';
+
+      startBtn.style.display = 'none';
+      abortBtn.style.display = 'inline-block';
+
+      // IP público (como na referência)
+      try {
+        const resp = await fetch('https://ipapi.co/json/', { headers: { Accept: 'application/json' } });
+        if (resp.ok) {
+          const data = await resp.json();
+          ipDisplay.textContent = `Seu IP: ${data.ip || 'Indisponível'} · ${data.country_name || ''} ${data.city || ''}`;
+        } else {
+          throw new Error('ip falhou');
+        }
+      } catch (e) {
+        try {
+          const resp2 = await fetch('https://ip-api.com/json/');
+          if (resp2.ok) {
+            const data = await resp2.json();
+            if (data.status === 'success') {
+              ipDisplay.textContent = `Seu IP: ${data.query || 'Indisponível'} · ${data.country || ''} ${data.city || ''}`;
+            } else {
+              ipDisplay.textContent = 'IP indisponível';
+            }
+          } else {
+            ipDisplay.textContent = 'IP indisponível';
+          }
+        } catch (e2) {
+          ipDisplay.textContent = 'IP indisponível';
+        }
+      }
+
+      let downloadMbps, uploadMbps, pingAvg, jitter;
+
+      try {
+        // 1) Ping (já faz várias medições internas e tira média)
+        setPhase('Medindo ping…');
+        const ping = await pingTest();
+        pingAvg = ping.avg;
+        jitter = ping.jitter;
+        updateGauge('ping', pingAvg, Math.max(100, Math.ceil(pingAvg * 2)));
+
+        // 2) Download com 20 repetições, exibição em tempo real e média final
+        downloadMbps = await runDownloadTest();
+
+        // 3) Upload com 20 repetições, exibição em tempo real e média final
+        uploadMbps = await runUploadTest();
+
+        saveHistory({
+          date: Date.now(),
+          download: downloadMbps,
+          upload: uploadMbps,
+          ping: pingAvg,
+          jitter,
+        });
+
+      } catch (error) {
+        showError('Erro ao executar o teste: ' + error.message);
+      } finally {
+        startBtn.style.display = 'inline-block';
+        abortBtn.style.display = 'none';
+      }
+    }
+
+    /* ============================================================
+       Inicialização
+       ============================================================ */
+    startBtn?.addEventListener('click', (e) => {
+      e.preventDefault();
+      runFullTest();
+    });
+    abortBtn?.addEventListener('click', (e) => {
+      e.preventDefault();
+      startBtn.style.display = 'inline-block';
+      abortBtn.style.display = 'none';
+    });
+    clearHistoryBtn?.addEventListener('click', () => {
+      history = [];
+      localStorage.removeItem('speedtest-history');
+      renderHistory();
+    });
+
+    initGauges();
+    renderHistory();
+  </script>
+
+  <style>
+    .speed-tool {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+    }
+
+    .tool-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .titulo h1 {
+      font-family: 'Roboto', var(--font-display);
+      font-size: 2rem;
+      font-weight: 700;
+      margin: 0 0 0.5rem;
+      background: linear-gradient(135deg, var(--text-primary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .texto {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      max-width: 700px;
+      margin: 0 auto 1rem;
+      text-align: center;
+    }
+
+    .texto p {
+      margin: 0.5rem 0;
+    }
+
+    /* Medidores estilo JustGage (referência) */
+    #testArea {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-flow: row nowrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    div.meter {
+      display: inline-block;
+      height: 300px;
+      width: 400px;
+      text-align: center;
+      font-size: 6vw;
+      flex: 1 1 260px;
+      min-width: 220px;
+      max-width: 420px;
+    }
+
+    @media (max-width: 1100px) {
+      div.meter {
+        height: 240px;
+        min-width: 200px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      div.meter {
+        height: 180px;
+        min-width: 180px;
+      }
+    }
+
+    .ip-display {
+      margin: 1em 0;
+      font-size: 1.2em;
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .test-phase {
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      font-weight: 500;
+      margin: 0 0 1rem;
+      min-height: 1.2em;
+    }
+
+    .error-msg {
+      color: #ef4444;
+      font-size: 0.9rem;
+      margin: 0 0 1rem;
+      text-align: center;
+      padding: 0.75rem;
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      border-radius: var(--radius-md);
+    }
+
+    .buttons {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .button {
+      display: inline-block;
+      margin: 10px 5px 0 2px;
+      padding: 16px 40px;
+      border-radius: 5px;
+      font-size: 18px;
+      border: none;
+      background: #993333;
+      color: white;
+      cursor: pointer;
+      text-transform: uppercase;
+      font-weight: 700;
+      font-family: 'Roboto', var(--font-display);
+      text-decoration: none;
+    }
+
+    .button:hover {
+      background: #7a2929;
+    }
+
+    .button:active {
+      background: #5c1f1f;
+    }
+
+    /* Histórico */
+    .history {
+      border-top: 1px solid var(--border);
+      padding-top: 2rem;
+    }
+
+    .history-title {
+      font-family: 'Roboto', var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+    }
+
+    .history-date {
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+
+    .history-values {
+      display: flex;
+      gap: 1rem;
+      font-family: 'Roboto', var(--font-display);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .history-empty {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-style: italic;
+      margin: 0;
+      text-align: center;
+    }
+
+    .btn-clear {
+      background: transparent;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      font-size: 0.85rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: var(--transition);
+      margin-top: 1rem;
+      font-family: var(--font-sans);
+    }
+
+    .btn-clear:hover {
+      border-color: var(--border-hover);
+      color: var(--accent);
+    }
+
+    .tool-footer {
+      text-align: center;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      line-height: 1.6;
+    }
+
+    .tool-footer p {
+      margin: 0 0 0.75rem;
+    }
+  </style>
+</BaseLayout>

@@ -8,7 +8,7 @@ export default defineConfig({
   trailingSlash: 'always',
   integrations: [
     sitemap({
-      filter: (page) => !page.includes('/blog/') && !page.includes('/ip/'),
+      filter: (page) => !page.includes('/blog/') && !page.includes('/ip/') && !page.includes('/velocidade/'),
       changefreq: 'weekly',
       priority: 0.8,
       lastmod: new Date(),
